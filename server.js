@@ -1,6 +1,6 @@
 // ===== server.js (កំណែមាន Login/Logout + Role: admin / employee) =====
 // (1) ភ្ជាប់ MySQL (2) Login ដោយ Session Cookie (3) API ត្រូវពិនិត្យសិទ្ធិរាល់ពេល
-require('dotenv').config();
+require('dotenv').config({ override: true });
 const express = require('express');
 const mysql = require('mysql2/promise');
 const path = require('path');
