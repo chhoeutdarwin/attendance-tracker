@@ -56,6 +56,7 @@ Permissions are enforced **on the server**, not only by hiding buttons in the UI
 attendance-app/
 ├── server.js            # Backend: API + login + permissions
 ├── create-admin.js      # One-time script to create the first admin
+├── reset-admin.js       # Reset an admin password
 ├── schema.sql           # Database + employees / attendance / leave_requests
 ├── schema-users.sql     # Adds the users table (login accounts)
 ├── package.json
@@ -64,7 +65,10 @@ attendance-app/
 ├── .gitignore
 ├── public/              # Frontend served by the real server
 │   ├── index.html       # The app (after login)
-│   └── login.html       # Login page
+│   ├── login.html       # Login page
+│   ├── checkin.html     # QR check-in page
+│   ├── logo.svg
+│   └── logo-mono.svg
 └── docs/                # GitHub Pages live demo (no server)
     ├── index.html       # Demo with simulated backend + login
     └── screenshots/     # Images used by this README
@@ -107,6 +111,8 @@ attendance-app/
 | `PORT` | Server port (default `3000`) |
 | `SESSION_SECRET` | Long random string used to sign session cookies |
 | `LATE_AFTER` | Check-in after this time counts as *Late* (e.g. `09:05`; default `09:00`) |
+| `PUBLIC_URL` | Public HTTPS base URL for office QR links when staff scan from phones |
+| `MAX_GPS_ACCURACY_M` | Maximum accepted GPS accuracy in meters (default `100`) |
 | `NODE_ENV` | Set to `production` when deployed behind HTTPS |
 
 ## Security notes

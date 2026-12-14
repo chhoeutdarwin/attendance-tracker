@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Check in | Staff Tracker</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f5f3fb;--surface:#fff;--raised:#f1eefb;--text:#1b1630;--muted:#6a6485;--line:#e6e1f3;--brand:#7c3aed;--brand-soft:#ede9fe;--ok:#15803d;--ok-bg:#dcfce7;--bad:#b91c1c;--bad-bg:#fee2e2;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#13111c;--surface:#1c1929;--raised:#252039;--text:#f1eefc;--muted:#a09bb8;--line:#2e2a44;--brand:#8b5cf6;--brand-soft:#2a2150;--ok:#4ade80;--ok-bg:#12301f;--bad:#f87171;--bad-bg:#3a1618}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--text);font:15px/1.5 var(--font)}
+.box{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.brand img{width:38px;height:38px;border-radius:11px}
+.brand b{font-size:17px;letter-spacing:-.01em}
+h1{margin:0 0 4px;font-size:24px;letter-spacing:-.02em;line-height:1.2}
+.sub{margin:0 0 20px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--raised);margin-bottom:8px;font-size:14px}
+.row span{color:var(--muted)}
+.row b{text-align:right}
+.btn{width:100%;margin-top:12px;font:700 16px var(--font);padding:15px;border-radius:14px;border:0;background:var(--brand);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--text);font-weight:600;font-size:14px;padding:11px}
+.msg{margin:14px 0 0;padding:12px 14px;border-radius:12px;font-size:14px}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.done{text-align:center;padding:8px 0}
+.done svg{width:72px;height:72px;stroke:var(--ok);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.done h1{margin-top:12px}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="brand"><img src="/logo.svg" alt=""><b>Staff Tracker</b></div>
+
+  <div id="main" hidden>
+    <h1 id="title">Check in</h1>
+    <p class="sub" id="who"></p>
+    <div class="row"><span>Today</span><b id="today">–</b></div>
+    <div class="row"><span>Your location</span><b id="loc">Finding you…</b></div>
+    <button class="btn" id="go" disabled>Check in</button>
+    <p class="msg bad" id="err" hidden></p>
+    <button class="btn ghost" id="retry" hidden>Try location again</button>
+  </div>
+
+  <div id="done" class="done" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>
+    <h1 id="doneTitle"></h1>
+    <p class="sub" id="doneSub"></p>
+    <a class="btn ghost" style="display:block;text-decoration:none;text-align:center" href="/">Open Staff Tracker</a>
+  </div>
+
+  <div id="blocked" hidden>
+    <h1>Scan the office QR code</h1>
+    <p class="sub" id="blockedText">You can only check in by scanning the QR code at the office entrance with your phone camera.</p>
+    <a class="btn ghost" style="display:block;text-decoration:none;text-align:center" href="/">Open Staff Tracker</a>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const token=new URLSearchParams(location.search).get("t");
+let action="in",pos=null;
+
+const blocked=t=>{$("main").hidden=true;$("blocked").hidden=false;if(t)$("blockedText").textContent=t};
+const fail=t=>{$("err").textContent=t;$("err").hidden=false};
+
+async function api(url,method="GET",body){
+ const r=await fetch(url,{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+ if(r.status===401){location.href="/login.html?next="+encodeURIComponent(location.pathname+location.search);return null}
+ return {ok:r.ok,data:await r.json().catch(()=>({}))};
+}
+
+function locate(){
+ pos=null;$("go").disabled=true;$("retry").hidden=true;$("err").hidden=true;$("loc").textContent="Finding you…";
+ if(!navigator.geolocation){$("loc").textContent="Not supported";return fail("This browser cannot share your location.")}
+ navigator.geolocation.getCurrentPosition(p=>{
+  pos={lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy};
+  $("loc").textContent="Ready (±"+Math.round(pos.accuracy)+" m)";$("go").disabled=false;
+ },e=>{
+  $("loc").textContent="Not available";$("retry").hidden=false;
+  fail(e.code===1
+   ?(window.isSecureContext?"Location is blocked. Allow location for this site in your browser settings, then try again.":"Your phone only shares location on https:// pages. Ask the admin to open the system over HTTPS.")
+   :"Could not get your location. Move near a window or outside and try again.");
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+
+$("retry").onclick=locate;
+$("go").onclick=async()=>{
+ if(!pos)return;$("go").disabled=true;$("err").hidden=true;
+ const r=await api("/api/attendance/scan","POST",{token,action,...pos});
+ if(!r)return;
+ if(!r.ok){fail(r.data.error||"Something went wrong");$("retry").hidden=false;return}
+ $("main").hidden=true;$("done").hidden=false;
+ const t=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ $("doneTitle").textContent=action==="in"?"You are checked in":"You are checked out";
+ $("doneSub").textContent=t+" · "+r.data.distance+" m from the office";
+};
+
+(async()=>{
+ if(!token)return blocked();
+ const me=await api("/api/me");if(!me)return;
+ if(!me.data.employeeId)return blocked("This account is not linked to an employee, so it cannot check in. Ask an admin.");
+ const att=await api("/api/attendance");if(!att)return;
+ const mine=(att.data||[])[0]||{};
+ action=(!mine.check_in||mine.check_out)?"in":"out";
+ $("title").textContent=action==="in"?(mine.check_out?"Check in again":"Check in"):"Check out";
+ $("go").textContent=$("title").textContent;
+ $("who").textContent=me.data.username;
+ $("today").textContent=mine.check_in?("In "+mine.check_in.slice(0,5)+(mine.check_out?" · Out "+mine.check_out.slice(0,5):"")):"Not checked in yet";
+ $("main").hidden=false;
+ locate();
+})();
+</script>
+</body>
+</html>
