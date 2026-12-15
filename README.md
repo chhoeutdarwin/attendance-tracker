@@ -23,7 +23,8 @@ A full-stack employee attendance and leave management app with a purple dashboar
 - **Role-based access**: the boss (Admin) manages everything, staff (Employee) only handle their own records
 - **Dashboard**: today's overview (present, late, absent, checked-out, pending leaves)
 - **Employee Directory**: add and remove employees
-- **Attendance**: check in / check out, automatic *Late* detection (configurable with `LATE_AFTER`), times shown to the second
+- **Attendance**: admins can record check-in, check-out, and absences; employees use the office QR with GPS verification. Late status follows `LATE_AFTER`.
+- **Office QR**: configure the office coordinates and allowed radius, then print or share a server-generated QR link
 - **Leave Records**: request, approve, and reject leave
 - **User Accounts** (Admin): create accounts, reset passwords, delete accounts
 - **My Profile**: edit your details and change your password
@@ -35,7 +36,7 @@ A full-stack employee attendance and leave management app with a purple dashboar
 |---|:---:|:---:|
 | Dashboard, Employee Directory, User Accounts | ✅ | ❌ |
 | Create / delete accounts, reset passwords | ✅ | ❌ |
-| Check in / out | ✅ anyone | ✅ own only |
+| Check in / out | ✅ manually for anyone | ✅ own only, using the office QR |
 | Mark someone Absent | ✅ | ❌ |
 | Request leave | ✅ anyone | ✅ own only |
 | Approve / reject leave | ✅ | ❌ |
@@ -53,7 +54,7 @@ Permissions are enforced **on the server**, not only by hiding buttons in the UI
 ## Folder structure
 
 ```
-attendance-app/
+attendance-tracker/
 ├── server.js            # Backend: API + login + permissions
 ├── create-admin.js      # One-time script to create the first admin
 ├── reset-admin.js       # Reset an admin password
@@ -67,6 +68,12 @@ attendance-app/
 │   ├── index.html       # The app (after login)
 │   ├── login.html       # Login page
 │   ├── checkin.html     # QR check-in page
+│   ├── css/
+│   │   └── app.css      # Dashboard styles
+│   ├── js/
+│   │   ├── config.js    # API routes and frontend paths
+│   │   ├── i18n.js      # English / Khmer translations
+│   │   └── app.js       # Dashboard application
 │   ├── logo.svg
 │   └── logo-mono.svg
 └── docs/                # GitHub Pages live demo (no server)

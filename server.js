@@ -173,7 +173,7 @@ app.delete('/api/users/:id', adminOnly, wrap(async (req, res) => {
 //   check-in time -> On time (Present) or Late, then approved leave -> On Leave,
 //   then marked by an admin -> Absent, otherwise -> Pending (not checked in yet)
 const TODAY_SQL = `
-  SELECT e.id, e.name, e.position, a.check_in, a.check_out,
+  SELECT e.id, e.name, e.position, CURDATE() AS work_date, a.check_in, a.check_out,
          a.check_in_method, a.check_in_dist, a.check_out_method, a.check_out_dist,
          CASE
            WHEN a.check_in IS NOT NULL THEN IF(a.check_in > ?, 'Late', 'Present')
@@ -377,7 +377,7 @@ app.get('/api/dashboard', adminOnly, wrap(async (req, res) => {
 app.get('/api/leaves', wrap(async (req, res) => {
   const admin = isAdmin(req);
   const [rows] = await db.query(
-    `SELECT l.id, e.name, l.leave_type, l.start_date, l.end_date, l.reason, l.status
+    `SELECT l.id, l.employee_id, e.name, l.leave_type, l.start_date, l.end_date, l.reason, l.status
      FROM leave_requests l JOIN employees e ON e.id=l.employee_id
      ${admin ? '' : 'WHERE l.employee_id = ?'} ORDER BY l.id DESC`,
     admin ? [] : [req.user.employeeId]);

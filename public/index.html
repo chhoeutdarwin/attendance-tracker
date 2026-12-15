@@ -1,439 +1,47 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#13111c">
+<meta name="theme-color" content="#0f1b2d">
 <title>Staff Tracker</title>
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<style>
-/* ===== Colors live in :root. Change --brand to re-theme everything. Dark mode follows the device. ===== */
-:root{color-scheme:light dark;
---bg:#f5f3fb;--surface:#fff;--raised:#f1eefb;--text:#1b1630;--muted:#6a6485;--line:#e6e1f3;--brand:#7c3aed;--brand-soft:#ede9fe;
---ok:#15803d;--ok-bg:#dcfce7;--late:#b45309;--late-bg:#fef3c7;--leave:#0369a1;--leave-bg:#e0f2fe;--pend:#5f5a78;--pend-bg:#ece9f6;--bad:#b91c1c;--bad-bg:#fee2e2;
---r:14px;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media(prefers-color-scheme:dark){:root{
---bg:#13111c;--surface:#1c1929;--raised:#252039;--text:#f1eefc;--muted:#a09bb8;--line:#2e2a44;--brand:#8b5cf6;--brand-soft:#2a2150;
---ok:#4ade80;--ok-bg:#12301f;--late:#fbbf24;--late-bg:#33270c;--leave:#38bdf8;--leave-bg:#0e2a3d;--pend:#a09bb8;--pend-bg:#2a2640;--bad:#f87171;--bad-bg:#3a1618}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--font);display:flex;min-height:100vh;visibility:hidden}
-body.ready{visibility:visible}
-/* .adm = Admin only. Employees never see these (the server blocks them too) */
-body.employee .adm{display:none!important}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-[hidden]{display:none!important}
-
-/* ----- sidebar ----- */
-.side{width:248px;flex:none;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px;background:var(--surface);border-right:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:11px;padding:0 8px}
-.brand img{width:38px;height:38px;border-radius:11px}
-.brand b{font-size:17px;letter-spacing:-.01em;line-height:1.1}
-.who{margin:16px 8px 18px;padding:10px 12px;border-radius:12px;background:var(--raised);font-size:13px;color:var(--muted);word-break:break-all}
-.who b{display:block;color:var(--text);font-size:14px}
-nav{display:grid;gap:2px}
-.nav{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;color:var(--muted);font:600 14px var(--font);cursor:pointer;border:0;background:none;text-align:left}
-.nav svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav:hover{background:var(--raised);color:var(--text)}
-.nav.on{background:var(--brand-soft);color:var(--brand)}
-.logout{margin-top:auto}
-
-/* ----- page ----- */
-main{flex:1;min-width:0;max-width:1180px;padding:30px clamp(16px,3vw,40px) 40px}
-.view{display:none}.view.on{display:block}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-h1{margin:0;font-size:26px;letter-spacing:-.02em;line-height:1.15}
-h2{margin:30px 0 12px;font-size:17px;letter-spacing:-.01em}
-.sub{margin:4px 0 0;color:var(--muted);font-size:14px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-
-/* ----- dashboard ----- */
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
-.kpi span{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;font-weight:600}
-.kpi i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--brand))}
-.kpi b{display:block;margin-top:8px;font-size:30px;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
-.split{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--raised);gap:2px}
-.split i{background:var(--c);min-width:0;transition:flex-grow .4s}
-.legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:12px;color:var(--muted);font-size:13px}
-.notice{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:11px 14px;border-radius:12px;background:var(--late-bg);color:var(--late);font-size:14px;font-weight:600}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 12px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:7px 12px;border-radius:99px;font:600 13px var(--font);cursor:pointer}
-.chip b{margin-left:4px;font-variant-numeric:tabular-nums}
-.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
-.search{flex:1;min-width:170px;max-width:300px;margin-left:auto}
-
-/* ----- inputs, buttons, badges ----- */
-input,select{font:inherit;font-size:14px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);min-width:0}
-input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
-input[readonly]{opacity:.65}
-label.f{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
-.btn{font:600 14px var(--font);padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
-.btn:hover{border-color:var(--brand)}
-.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
-.btn.pri:hover{filter:brightness(1.08)}
-.btn.sm{padding:6px 10px;font-size:12.5px}
-.btn.danger{color:var(--bad)}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:700;background:var(--b);color:var(--f);white-space:nowrap}
-.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.badge.ok{--b:var(--ok-bg);--f:var(--ok)}.badge.late{--b:var(--late-bg);--f:var(--late)}.badge.leave{--b:var(--leave-bg);--f:var(--leave)}
-.badge.pend{--b:var(--pend-bg);--f:var(--pend)}.badge.bad{--b:var(--bad-bg);--f:var(--bad)}.badge.brand{--b:var(--brand-soft);--f:var(--brand)}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
-.pf{max-width:440px;display:grid;gap:10px}
-
-/* ----- tables (they turn into cards on phones) ----- */
-.tbl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-table{width:100%;border-collapse:collapse}
-th{text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--raised);padding:11px 16px;white-space:nowrap}
-td{padding:13px 16px;border-top:1px solid var(--line);font-size:14px;vertical-align:middle}
-.tn{font-variant-numeric:tabular-nums}
-td small{display:block;color:var(--muted);font-size:12.5px}
-.act{display:flex;gap:6px;flex-wrap:wrap}
-td.empty{padding:30px;text-align:center;color:var(--muted)}
-
-/* ----- employee "my day" ----- */
-.myday{display:grid;gap:16px;max-width:520px}
-.myday .big{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.myday .big .badge{font-size:15px;padding:6px 14px}
-.times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.times div{padding:12px 14px;border-radius:12px;background:var(--raised)}
-.times span{display:block;color:var(--muted);font-size:13px}
-.times b{font-size:22px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.times small{color:var(--muted);font-size:12.5px}
-.steps{margin:0;padding-left:20px;color:var(--muted);font-size:14px;display:grid;gap:4px}
-
-/* ----- office + QR ----- */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-.qrbox svg{display:block;width:100%;max-width:280px;margin:0 auto;border-radius:12px;background:#fff;padding:10px}
-.qrurl{margin:12px 0 0;padding:9px 11px;border-radius:10px;background:var(--raised);font-size:12.5px;color:var(--muted);word-break:break-all}
-.warn{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--late-bg);color:var(--late);font-size:13px;font-weight:600}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-#poster{display:none}
-
-.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:11px 18px;border-radius:99px;font-size:14px;font-weight:600;transition:.25s;z-index:50;max-width:90vw}
-.toast.show{opacity:1;transform:translate(-50%,0)}.toast.bad{background:var(--bad);color:#fff}
-
-/* ----- tablet + phone ----- */
-@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
-@media(max-width:860px){
- body{flex-direction:column}
- .side{width:100%;height:auto;z-index:20;flex-direction:row;align-items:center;justify-content:space-between;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line)}
- .who{display:none}
- .logout{margin:0;padding:8px 10px}
- nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;overflow-x:auto;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
- nav .nav{flex:1 0 auto;min-width:74px;flex-direction:column;gap:3px;padding:7px 8px;font-size:11px;text-align:center}
- main{padding:18px 14px 100px}
- h1{font-size:23px}
- .toast{bottom:96px}
-}
-@media(max-width:760px){
- .kpis{grid-template-columns:repeat(2,1fr)}
- .search{max-width:none;margin-left:0;flex-basis:100%}
- thead{display:none}
- table,tbody,tr,td{display:block;width:100%}
- tr{padding:12px 14px;border-top:1px solid var(--line)}
- tr:first-child{border-top:0}
- td{border:0;padding:3px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
- td::before{content:attr(data-l);color:var(--muted);font-size:13px;text-align:left}
- td.first{font-weight:700;font-size:15px;text-align:left}
- td.first::before,td.empty::before{display:none}
- td.empty{display:block;text-align:center}
- td.act{justify-content:flex-start;padding-top:8px}
- td.act::before{display:none}
- td small{display:inline;margin-left:6px}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-
-/* ----- printing the QR poster: only #poster is printed ----- */
-@media print{
- body{display:block;background:#fff;visibility:visible}
- body>*:not(#poster){display:none!important}
- #poster{display:grid;place-items:center;gap:14px;text-align:center;padding:48px;color:#000;font-family:var(--font)}
- #poster img{width:88px;height:88px}
- #poster h2{margin:0;font-size:38px}
- #poster svg{width:380px;height:380px}
- #poster p{margin:0;font-size:18px}
-}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
-<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
-<symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.8.2 4.5 2 4.5 4.8"/></symbol>
-<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></symbol>
-<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
-<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></symbol>
-<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
-</defs></svg>
-
-<aside class="side">
- <div class="brand"><img src="/logo.svg" alt=""><b>Staff<br>Tracker</b></div>
- <div class="who"><b id="whoName"></b><span id="whoRole"></span></div>
- <nav id="nav" aria-label="Main">
-  <button class="nav adm" data-v="dash"><svg><use href="#i-grid"/></svg>Dashboard</button>
-  <button class="nav" data-v="att"><svg><use href="#i-clock"/></svg>Attendance</button>
-  <button class="nav" data-v="leave"><svg><use href="#i-cal"/></svg>Leave</button>
-  <button class="nav adm" data-v="dir"><svg><use href="#i-team"/></svg>Team</button>
-  <button class="nav adm" data-v="users"><svg><use href="#i-key"/></svg>Accounts</button>
-  <button class="nav adm" data-v="office"><svg><use href="#i-pin"/></svg>Office QR</button>
-  <button class="nav" data-v="prof"><svg><use href="#i-user"/></svg>Profile</button>
- </nav>
- <button class="nav logout" id="logout"><svg><use href="#i-out"/></svg>Log out</button>
-</aside>
-
-<main>
-<!-- Dashboard (Admin) -->
-<section class="view" id="v-dash">
- <div class="head"><div><h1>Today</h1><p class="sub" id="date"></p></div></div>
- <div class="notice" id="lvNote" hidden><span id="lvNoteText"></span><button class="btn sm" id="lvGo">Review</button></div>
- <div class="kpis" id="kpis"></div>
- <div class="panel"><div class="split" id="split"></div><div class="legend" id="legend"></div></div>
- <div class="bar"><div class="chips" id="chips"></div><input class="search" id="q" type="search" placeholder="Search name or position" aria-label="Search employees"></div>
- <div class="tbl"><table><thead><tr><th>Employee</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Verified by</th></tr></thead><tbody id="dRows"></tbody></table></div>
-</section>
-
-<!-- Attendance -->
-<section class="view" id="v-att">
- <div class="head"><div><h1>Attendance</h1><p class="sub" id="attSub"></p></div></div>
- <div class="tbl adm"><table><thead><tr><th>Employee</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Verified by</th><th>Record by hand</th></tr></thead><tbody id="aRows"></tbody></table></div>
- <div class="myday panel" id="myday" hidden></div>
-</section>
-
-<!-- Leave -->
-<section class="view" id="v-leave">
- <div class="head"><div><h1>Leave</h1><p class="sub">Request and approve time off</p></div></div>
- <div class="form"><select id="lvEmp" class="adm" aria-label="Employee"></select><select id="lvType" aria-label="Leave type"><option>Annual</option><option>Sick</option><option>Unpaid</option><option>Other</option></select>
- <input type="date" id="lvStart" aria-label="From"><input type="date" id="lvEnd" aria-label="To"><input id="lvReason" placeholder="Reason"><button class="btn pri" id="lvAdd">Submit request</button></div>
- <div class="tbl"><table><thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody id="lvRows"></tbody></table></div>
-</section>
-
-<!-- Team (Admin) -->
-<section class="view" id="v-dir">
- <div class="head"><div><h1>Team</h1><p class="sub">Manage your employees</p></div></div>
- <div class="form"><input id="dirName" placeholder="Full name"><input id="dirPos" placeholder="Position"><input id="dirEmail" placeholder="Email"><button class="btn pri" id="dirAdd">Add employee</button></div>
- <div class="tbl"><table><thead><tr><th>Name</th><th>Position</th><th>Email</th><th></th></tr></thead><tbody id="dirRows"></tbody></table></div>
-</section>
-
-<!-- Accounts (Admin) -->
-<section class="view" id="v-users">
- <div class="head"><div><h1>Accounts</h1><p class="sub">Only admins can create or remove logins</p></div></div>
- <div class="form"><input id="uName" placeholder="Username" autocomplete="off"><input id="uPass" type="password" placeholder="Password (min 8)" autocomplete="new-password">
- <select id="uRole" aria-label="Role"><option value="employee">Employee</option><option value="admin">Admin</option></select><select id="uEmp" aria-label="Employee"></select><button class="btn pri" id="uAdd">Create account</button></div>
- <div class="tbl"><table><thead><tr><th>Username</th><th>Role</th><th>Employee</th><th></th></tr></thead><tbody id="uRows"></tbody></table></div>
-</section>
-
-<!-- Office location + QR (Admin) -->
-<section class="view" id="v-office">
- <div class="head"><div><h1>Office QR</h1><p class="sub">Staff check in by scanning this code while inside the radius</p></div></div>
- <div class="two">
-  <div class="panel">
-   <h2 style="margin-top:0">Office location</h2>
-   <p class="sub" id="oState" style="margin:0 0 14px"></p>
-   <div class="pf" style="max-width:none">
-    <label class="f">Latitude<input id="oLat" inputmode="decimal" placeholder="11.5564"></label>
-    <label class="f">Longitude<input id="oLng" inputmode="decimal" placeholder="104.9282"></label>
-    <label class="f">Allowed distance (meters)<input id="oRad" type="number" min="10" max="1000" value="50"></label>
-   </div>
-   <div class="row"><button class="btn" id="oHere">Use my current location</button><button class="btn pri" id="oSave">Save location</button></div>
-   <p class="sub" id="oHint" style="margin-top:10px">Open this page on a phone or laptop while standing at the office entrance, then tap "Use my current location".</p>
-  </div>
-  <div class="panel">
-   <h2 style="margin-top:0">Check-in QR code</h2>
-   <div class="qrbox" id="qrBox" aria-label="Check-in QR code"></div>
-   <p class="qrurl" id="qrUrl"></p>
-   <p class="warn" id="qrWarn" hidden></p>
-   <div class="row"><button class="btn pri" id="qrPrint">Print QR</button><button class="btn" id="qrCopy">Copy link</button><button class="btn danger" id="qrNew">New QR code</button></div>
-   <p class="sub" style="margin-top:10px">"New QR code" stops every printed copy from working. Use it if a photo of the code is being shared.</p>
-  </div>
- </div>
-</section>
-
-<!-- Profile -->
-<section class="view" id="v-prof">
- <div class="head"><div><h1>Profile</h1><p class="sub">Your details and password</p></div></div>
- <div class="pf"><select id="pfEmp" class="adm" aria-label="Employee"></select><input id="pfName" placeholder="Name"><input id="pfPos" placeholder="Position"><input id="pfEmail" placeholder="Email"><button class="btn pri" id="pfSave">Save profile</button></div>
- <h2>Change password</h2>
- <div class="pf"><input id="pwCur" type="password" placeholder="Current password" autocomplete="current-password"><input id="pwNew" type="password" placeholder="New password (min 8)" autocomplete="new-password"><button class="btn pri" id="pwSave">Change password</button></div>
-</section>
-</main>
-
-<!-- Poster: hidden on screen, this is all that prints -->
-<div id="poster">
- <img src="/logo-mono.svg" alt="">
- <h2>Scan to check in</h2>
- <div id="posterQr"></div>
- <p id="posterNote"></p>
- <p>Log in with your own account. You must be at the office.</p>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div><span>Staff Tracker</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="kbd-hint"><kbd>Ctrl</kbd><kbd>K</kbd> <span id="kbdTxt"></span></div>
+    <div class="me">
+      <div class="avatar" id="meAv">A</div>
+      <div><b id="meName">admin</b><small id="meRole">Administrator</small></div>
+    </div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <div><h1 id="title">Today</h1><div class="sub" id="subtitle"></div></div>
+      <div class="top-right">
+        <div class="search" id="searchBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="searchTxt"></span><kbd>Ctrl K</kbd></div>
+        <button class="icon-btn" id="langBtn" title="Language">KH</button>
+        <button class="icon-btn" id="themeBtn" title="Theme"></button>
+        <button class="btn" id="topAdd"></button>
+      </div>
+    </div>
+    <div id="banner"></div>
+    <div id="view"></div>
+  </main>
 </div>
-<div class="toast" id="toast" role="status"></div>
+<nav class="bottom-nav" id="bnav"></nav>
+<div class="toast-wrap" id="toasts"></div>
 
-<script>
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=t=>t?t.slice(0,8):"–";
-const hm=t=>t?t.slice(0,5):"–";
-// state sent by the server -> label + badge color
-const STATE={Present:["On time","ok"],Late:["Late","late"],"On Leave":["On leave","leave"],Pending:["Not yet","pend"],Absent:["Absent","bad"]};
-const badge=s=>{const [l,c]=STATE[s]||[s,"pend"];return `<span class="badge ${c}">${esc(l)}</span>`};
-const LV={Pending:"late",Approved:"ok",Rejected:"bad"};
-const via=(m,d)=>m==="qr"?`QR · ${d??"?"} m`:m==="manual"?"By admin":"–";
-let P=[],ME=null,DASH=null,F="All",LATE="09:00";
-const isAdmin=()=>ME&&ME.role==="admin";
-
-let tt;function toast(m,bad){const t=$("toast");t.textContent=m;t.className="toast show"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>t.className="toast",2800)}
-
-// api(): one function for every call to the server. 401 = not logged in -> login page
-async function api(url,method="GET",body){
- try{const r=await fetch(url,{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
-  if(r.status===401){location.href="/login.html";return null}
-  const d=await r.json();if(!r.ok){toast(d.error||"Something went wrong",true);return null}return d;
- }catch(e){toast("Cannot reach the server",true);return null}
-}
-
-const loaders={dash:loadDash,dir:loadDir,att:loadAtt,leave:loadLeave,users:loadUsers,office:loadOffice,prof:loadProf};
-function show(v){
- document.querySelectorAll("#nav .nav").forEach(x=>{const on=x.dataset.v===v;x.classList.toggle("on",on);on?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current")});
- document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
- loaders[v]();window.scrollTo(0,0);
-}
-document.querySelectorAll("#nav .nav").forEach(n=>n.onclick=()=>show(n.dataset.v));
-
-(async()=>{
- const me=await api("/api/me");if(!me)return;
- ME=me;LATE=(me.lateAfter||"09:00:00").slice(0,5);
- document.body.classList.add(me.role,"ready");
- $("whoName").textContent=me.username;$("whoRole").textContent=me.role==="admin"?"Administrator":"Employee";
- $("date").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
- show(isAdmin()?"dash":"att");
-})();
-$("logout").onclick=async()=>{try{await fetch("/api/logout",{method:"POST"})}catch(e){}location.href="/login.html"};
-
-/* ===== Dashboard ===== */
-const kpi=(k,v,c)=>`<div class="kpi" style="--c:var(${c})"><span><i></i>${k}</span><b>${v}</b></div>`;
-async function loadDash(){
- const d=await api("/api/dashboard");if(!d)return;DASH=d;
- const c=d.counts,not=c.Pending+c.Absent,inn=c.Present+c.Late;
- $("kpis").innerHTML=kpi("Employees",d.total,"--brand")+kpi("On time",c.Present,"--ok")+kpi("Late",c.Late,"--late")+kpi("On leave",c["On Leave"],"--leave")+kpi("Not checked in",not,"--pend");
- const seg=[["--ok",c.Present],["--late",c.Late],["--leave",c["On Leave"]],["--pend",not]];
- $("split").innerHTML=d.total?seg.map(([v,n])=>`<i style="--c:var(${v});flex-grow:${n}"></i>`).join(""):"";
- $("legend").innerHTML=`<span>${inn} of ${d.total} checked in · ${d.checkedOut} already left</span><span>Late after ${esc(d.lateAfter.slice(0,5))}</span>`;
- $("lvNote").hidden=!d.pendingLeaves;
- $("lvNoteText").textContent=d.pendingLeaves+(d.pendingLeaves===1?" leave request is":" leave requests are")+" waiting for approval";
- renderChips();renderDaily();
-}
-$("lvGo").onclick=()=>show("leave");
-const FILTERS=[["All","All",()=>true],["Present","On time",s=>s==="Present"],["Late","Late",s=>s==="Late"],["On Leave","On leave",s=>s==="On Leave"],["Not","Not checked in",s=>s==="Pending"||s==="Absent"]];
-function renderChips(){
- $("chips").innerHTML=FILTERS.map(([k,l,fn])=>`<button class="chip${F===k?" on":""}" data-f="${k}">${l}<b>${DASH.rows.filter(r=>fn(r.state)).length}</b></button>`).join("");
- $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{F=b.dataset.f;renderChips();renderDaily()});
-}
-function renderDaily(){
- const fn=FILTERS.find(x=>x[0]===F)[2],q=$("q").value.trim().toLowerCase();
- const rows=DASH.rows.filter(r=>fn(r.state)&&(!q||(r.name+" "+(r.position||"")).toLowerCase().includes(q)));
- $("dRows").innerHTML=rows.map(r=>`<tr><td class="first" data-l="Employee">${esc(r.name)}<small>${esc(r.position)}</small></td><td data-l="Status">${badge(r.state)}</td><td class="tn" data-l="Check-in">${hm(r.check_in)}</td><td class="tn" data-l="Check-out">${hm(r.check_out)}</td><td data-l="Verified by">${esc(via(r.check_in_method,r.check_in_dist))}</td></tr>`).join("")
-  ||`<tr><td colspan="5" class="empty">${DASH.total?"Nobody matches this filter":"No employees yet. Add your team first."}</td></tr>`;
-}
-$("q").oninput=()=>DASH&&renderDaily();
-
-/* ===== Attendance ===== */
-async function loadAtt(){
- const d=await api("/api/attendance");if(!d)return;
- $("attSub").textContent=isAdmin()?"Hand records are marked \"By admin\". Staff check in by scanning the office QR code.":"Check in by scanning the QR code at the office. Late = after "+LATE;
- if(isAdmin()){
-  $("aRows").innerHTML=d.map(e=>`<tr><td class="first" data-l="Employee">${esc(e.name)}</td><td data-l="Status">${badge(e.state)}</td><td class="tn" data-l="Check-in">${fmt(e.check_in)}</td><td class="tn" data-l="Check-out">${fmt(e.check_out)}</td><td data-l="Verified by">${esc(via(e.check_in_method,e.check_in_dist))}</td><td class="act"><button class="btn sm" onclick="act(${e.id},'in')">Check in</button><button class="btn sm" onclick="act(${e.id},'out')">Check out</button><button class="btn sm danger" onclick="act(${e.id},'abs')">Absent</button></td></tr>`).join("")||`<tr><td colspan="6" class="empty">No employees yet</td></tr>`;
- }else renderMyDay(d[0]);
-}
-async function act(id,type){
- const r=await api("/api/attendance/"+id+"/"+({in:"check-in",out:"check-out",abs:"absent"})[type],"POST");
- if(r){toast("Recorded");loadAtt()}
-}
-function renderMyDay(e){
- const box=$("myday");box.hidden=false;
- if(!e){box.innerHTML=`<b>Your account is not linked to an employee.</b><span class="sub">Ask an admin to link it.</span>`;return}
- box.innerHTML=`<div class="big"><div><span class="sub">Today</span></div>${badge(e.state)}</div>
- <div class="times"><div><span>Check-in</span><b>${hm(e.check_in)}</b><br><small>${esc(via(e.check_in_method,e.check_in_dist))}</small></div><div><span>Check-out</span><b>${hm(e.check_out)}</b><br><small>${esc(via(e.check_out_method,e.check_out_dist))}</small></div></div>
- <div><b>How to check in</b><ol class="steps"><li>Go to the office entrance.</li><li>Scan the QR code with your phone camera.</li><li>Allow location, then tap the button.</li></ol></div>`;
-}
-
-/* ===== Leave ===== */
-const opts=()=>P.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("");
-async function loadLeave(){
- const [emps,d]=await Promise.all([api("/api/employees"),api("/api/leaves")]);if(!emps||!d)return;
- P=emps;const cur=$("lvEmp").value;$("lvEmp").innerHTML=opts();if(cur)$("lvEmp").value=cur;
- $("lvRows").innerHTML=d.map(l=>`<tr><td class="first" data-l="Employee">${esc(l.name)}</td><td data-l="Type">${esc(l.leave_type)}</td><td class="tn" data-l="From">${esc(l.start_date)}</td><td class="tn" data-l="To">${esc(l.end_date)}</td><td data-l="Reason">${esc(l.reason)||"–"}</td><td data-l="Status"><span class="badge ${LV[l.status]||"pend"}">${esc(l.status)}</span></td><td class="act">${isAdmin()&&l.status==="Pending"?`<button class="btn sm" onclick="lv(${l.id},'approve')">Approve</button><button class="btn sm danger" onclick="lv(${l.id},'reject')">Reject</button>`:""}</td></tr>`).join("")||`<tr><td colspan="7" class="empty">No leave requests</td></tr>`;
-}
-async function lv(id,a){if(await api("/api/leaves/"+id+"/"+a,"POST"))loadLeave()}
-$("lvAdd").onclick=async()=>{
- const r=await api("/api/leaves","POST",{employee_id:$("lvEmp").value,leave_type:$("lvType").value,start_date:$("lvStart").value,end_date:$("lvEnd").value,reason:$("lvReason").value});
- if(r){$("lvReason").value="";toast("Request sent");loadLeave()}};
-
-/* ===== Team (Admin) ===== */
-async function loadDir(){
- const d=await api("/api/employees");if(!d)return;P=d;
- $("dirRows").innerHTML=d.map(e=>`<tr><td class="first" data-l="Name">${esc(e.name)}</td><td data-l="Position">${esc(e.position)||"–"}</td><td data-l="Email">${esc(e.email)||"–"}</td><td class="act"><button class="btn sm danger" onclick="delEmp(${e.id})">Delete</button></td></tr>`).join("")||`<tr><td colspan="4" class="empty">No employees yet</td></tr>`;
-}
-async function delEmp(id){if(confirm("Delete this employee and their login account?")&&await api("/api/employees/"+id,"DELETE"))loadDir()}
-$("dirAdd").onclick=async()=>{const n=$("dirName").value.trim();if(!n)return;
- if(await api("/api/employees","POST",{name:n,position:$("dirPos").value,email:$("dirEmail").value})){["dirName","dirPos","dirEmail"].forEach(i=>$(i).value="");loadDir()}};
-
-/* ===== Accounts (Admin) ===== */
-async function loadUsers(){
- const [u,emps]=await Promise.all([api("/api/users"),api("/api/employees")]);if(!u||!emps)return;
- const used=new Set(u.map(x=>x.employee_id).filter(Boolean));
- $("uEmp").innerHTML=`<option value="">No employee link</option>`+emps.filter(e=>!used.has(e.id)).map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("");
- $("uRows").innerHTML=u.map(x=>`<tr><td class="first" data-l="Username">${esc(x.username)}</td><td data-l="Role"><span class="badge brand">${esc(x.role)}</span></td><td data-l="Employee">${esc(x.employee_name)||"–"}</td><td class="act"><button class="btn sm" onclick="resetPw(${x.id})">Reset password</button>${x.id===ME.id?"":`<button class="btn sm danger" onclick="delUser(${x.id})">Delete</button>`}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">No accounts</td></tr>`;
-}
-$("uAdd").onclick=async()=>{
- const role=$("uRole").value,emp=$("uEmp").value;
- if(role==="employee"&&!emp){toast("Choose an employee for this account",true);return}
- const r=await api("/api/users","POST",{username:$("uName").value.trim(),password:$("uPass").value,role,employee_id:emp||null});
- if(r){$("uName").value="";$("uPass").value="";toast("Account created");loadUsers()}};
-async function resetPw(id){const p=prompt("New password (min 8 characters)");if(!p)return;if(await api("/api/users/"+id+"/reset-password","POST",{password:p}))toast("Password reset")}
-async function delUser(id){if(confirm("Delete this account?")&&await api("/api/users/"+id,"DELETE"))loadUsers()}
-
-/* ===== Office location + QR (Admin) ===== */
-let QRURL="";
-async function loadOffice(){
- const d=await api("/api/office");if(!d)return;
- $("oLat").value=d.lat??"";$("oLng").value=d.lng??"";$("oRad").value=d.radius;
- $("oState").innerHTML=d.configured?`<span class="badge ok">Location set</span>`:`<span class="badge late">Not set. Check-in stays blocked until you save the location.</span>`;
- $("qrBox").innerHTML=d.svg;$("posterQr").innerHTML=d.svg;QRURL=d.url;$("qrUrl").textContent=d.url;
- $("qrWarn").hidden=!d.warn;$("qrWarn").textContent=d.warn;
- $("posterNote").textContent="Stay within "+d.radius+" m of the office";
-}
-$("oHere").onclick=()=>{
- if(!navigator.geolocation)return toast("This browser cannot share location",true);
- $("oHere").disabled=true;toast("Finding your location…");
- navigator.geolocation.getCurrentPosition(p=>{
-  $("oLat").value=p.coords.latitude.toFixed(6);$("oLng").value=p.coords.longitude.toFixed(6);$("oHere").disabled=false;
-  toast("Location found (±"+Math.round(p.coords.accuracy)+" m). Tap Save.");
- },e=>{$("oHere").disabled=false;toast(e.code===1&&!window.isSecureContext?"Location needs https:// or localhost":"Could not get your location",true)},{enableHighAccuracy:true,timeout:15000});
-};
-$("oSave").onclick=async()=>{
- if(await api("/api/office","PUT",{lat:$("oLat").value,lng:$("oLng").value,radius:$("oRad").value})){toast("Office location saved");loadOffice()}};
-$("qrCopy").onclick=async()=>{try{await navigator.clipboard.writeText(QRURL);toast("Link copied")}catch(e){toast("Select the link and copy it",true)}};
-$("qrPrint").onclick=()=>window.print();
-$("qrNew").onclick=async()=>{if(confirm("Make a new QR code? Printed copies of the old code will stop working.")&&await api("/api/office/qr/regenerate","POST")){toast("New QR code ready. Print it again.");loadOffice()}};
-
-/* ===== Profile ===== */
-function fillProf(){const e=P.find(x=>x.id==$("pfEmp").value)||P[0]||{};$("pfName").value=e.name||"";$("pfPos").value=e.position||"";$("pfEmail").value=e.email||""}
-async function loadProf(){
- const d=await api("/api/employees");if(!d)return;P=d;
- const cur=$("pfEmp").value;$("pfEmp").innerHTML=opts();if(cur)$("pfEmp").value=cur;
- $("pfPos").readOnly=!isAdmin();fillProf();
-}
-$("pfEmp").onchange=fillProf;
-$("pfSave").onclick=async()=>{
- const id=isAdmin()?$("pfEmp").value:(P[0]&&P[0].id);if(!id){toast("No employee linked to this account",true);return}
- if(await api("/api/employees/"+id,"PUT",{name:$("pfName").value,position:$("pfPos").value,email:$("pfEmail").value})){toast("Profile saved");loadProf()}};
-$("pwSave").onclick=async()=>{
- if(await api("/api/me/password","POST",{current:$("pwCur").value,password:$("pwNew").value})){$("pwCur").value="";$("pwNew").value="";toast("Password changed")}};
-</script>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

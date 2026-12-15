@@ -1,122 +1,151 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Check in | Staff Tracker</title>
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:#f5f3fb;--surface:#fff;--raised:#f1eefb;--text:#1b1630;--muted:#6a6485;--line:#e6e1f3;--brand:#7c3aed;--brand-soft:#ede9fe;--ok:#15803d;--ok-bg:#dcfce7;--bad:#b91c1c;--bad-bg:#fee2e2;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media(prefers-color-scheme:dark){:root{--bg:#13111c;--surface:#1c1929;--raised:#252039;--text:#f1eefc;--muted:#a09bb8;--line:#2e2a44;--brand:#8b5cf6;--brand-soft:#2a2150;--ok:#4ade80;--ok-bg:#12301f;--bad:#f87171;--bad-bg:#3a1618}}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--text);font:15px/1.5 var(--font)}
-.box{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px}
-.brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
-.brand img{width:38px;height:38px;border-radius:11px}
-.brand b{font-size:17px;letter-spacing:-.01em}
-h1{margin:0 0 4px;font-size:24px;letter-spacing:-.02em;line-height:1.2}
-.sub{margin:0 0 20px;color:var(--muted)}
-.row{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--raised);margin-bottom:8px;font-size:14px}
-.row span{color:var(--muted)}
-.row b{text-align:right}
-.btn{width:100%;margin-top:12px;font:700 16px var(--font);padding:15px;border-radius:14px;border:0;background:var(--brand);color:#fff;cursor:pointer}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.ghost{background:none;border:1px solid var(--line);color:var(--text);font-weight:600;font-size:14px;padding:11px}
-.msg{margin:14px 0 0;padding:12px 14px;border-radius:12px;font-size:14px}
-.msg.bad{background:var(--bad-bg);color:var(--bad)}
-.msg.ok{background:var(--ok-bg);color:var(--ok)}
-.done{text-align:center;padding:8px 0}
-.done svg{width:72px;height:72px;stroke:var(--ok);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.done h1{margin-top:12px}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-[hidden]{display:none!important}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1b2d">
+  <title>Office check-in · Staff Tracker</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/css/app.css">
 </head>
-<body>
-<div class="box">
-  <div class="brand"><img src="/logo.svg" alt=""><b>Staff Tracker</b></div>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-card checkin-card" aria-labelledby="checkinTitle">
+      <a class="auth-brand" href="/" aria-label="Staff Tracker home">
+        <img src="/logo.svg" width="42" height="42" alt="">
+        <span>Staff Tracker</span>
+      </a>
+      <h1 id="checkinTitle">Office check-in</h1>
+      <p id="checkinSubtitle" class="auth-subtitle">Confirm your attendance from the office.</p>
+      <p id="employeeName" class="checkin-name" hidden></p>
+      <div id="checkinMessage" class="auth-message" role="status" aria-live="polite" hidden></div>
+      <div class="checkin-actions">
+        <button id="checkInButton" class="btn auth-submit" type="button">Check in</button>
+        <button id="checkOutButton" class="btn ghost auth-submit" type="button">Check out</button>
+      </div>
+      <p id="locationNote" class="auth-note">Allow location access when prompted. Your location is used only to verify that you are near the office.</p>
+      <a class="auth-back" href="/">Back to Staff Tracker</a>
+      <button id="languageButton" class="auth-language" type="button">ខ្មែរ</button>
+    </section>
+  </main>
+  <script src="/js/config.js"></script>
+  <script>
+    const copy = {
+      en: {
+        title:'Office check-in', subtitle:'Confirm your attendance from the office.', in:'Check in', out:'Check out',
+        note:'Allow location access when prompted. Your location is used only to verify that you are near the office.',
+        back:'Back to Staff Tracker', language:'ខ្មែរ', noQr:'No office QR token was found. Scan the current QR code displayed at your office.', loading:'Checking your session…',
+        noGeo:'This device cannot provide location. Enable location services and try again.', insecure:'Location access requires HTTPS or localhost.',
+        locating:'Getting your location…', successIn:'Check-in recorded.', successOut:'Check-out recorded.',
+        generic:'Could not complete attendance. Try again or ask an administrator for help.', network:'Could not connect to the server.',
+        outside:'Your location could not be verified. Move closer to the office and try again.'
+      },
+      km: {
+        title:'ចុះវត្តមានការិយាល័យ', subtitle:'បញ្ជាក់វត្តមានរបស់អ្នកនៅការិយាល័យ។', in:'ចុះចូល', out:'ចុះចេញ',
+        note:'អនុញ្ញាតឱ្យប្រើទីតាំងនៅពេលស្នើសុំ។ ទីតាំងប្រើសម្រាប់ផ្ទៀងផ្ទាត់ថាអ្នកនៅជិតការិយាល័យប៉ុណ្ណោះ។',
+        back:'ត្រឡប់ទៅ Staff Tracker', language:'English', noQr:'រកមិនឃើញ QR ការិយាល័យទេ។ សូមស្កេន QR បច្ចុប្បន្នដែលបង្ហាញនៅការិយាល័យ។', loading:'កំពុងពិនិត្យវគ្គចូល…',
+        noGeo:'ឧបករណ៍នេះមិនអាចផ្តល់ទីតាំងបានទេ។ សូមបើកសេវាទីតាំង ហើយព្យាយាមម្ដងទៀត។', insecure:'ការប្រើទីតាំងត្រូវការ HTTPS ឬ localhost។',
+        locating:'កំពុងទទួលទីតាំង…', successIn:'បានកត់ត្រាចុះចូល។', successOut:'បានកត់ត្រាចុះចេញ។',
+        generic:'មិនអាចកត់ត្រាវត្តមានបានទេ។ សូមព្យាយាមម្ដងទៀត ឬទាក់ទងអ្នកគ្រប់គ្រង។', network:'មិនអាចភ្ជាប់ទៅ server បានទេ.',
+        outside:'មិនអាចផ្ទៀងផ្ទាត់ទីតាំងបានទេ។ សូមចូលទៅជិតការិយាល័យ ហើយព្យាយាមម្ដងទៀត។'
+      }
+    };
+    const params = new URLSearchParams(location.search);
+    const token = params.get('t') || '';
+    let lang = localStorage.getItem('st_lang') === 'km' ? 'km' : 'en';
+    let sessionReady = false;
+    document.documentElement.dataset.theme = localStorage.getItem('st_theme') || 'light';
+    const message = document.getElementById('checkinMessage');
+    const buttons = [document.getElementById('checkInButton'), document.getElementById('checkOutButton')];
+    function show(text, type='') {
+      message.textContent = text;
+      message.className = 'auth-message' + (type ? ' '+type : '');
+      message.hidden = false;
+      message.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    }
+    function setLanguage(value) {
+      lang = value;
+      localStorage.setItem('st_lang', lang);
+      document.documentElement.lang = lang;
+      const w = copy[lang];
+      document.getElementById('checkinTitle').textContent = w.title;
+      document.getElementById('checkinSubtitle').textContent = w.subtitle;
+      buttons[0].textContent = w.in; buttons[1].textContent = w.out;
+      document.getElementById('locationNote').textContent = w.note;
+      document.querySelector('.auth-back').textContent = w.back;
+      document.getElementById('languageButton').textContent = w.language;
+      if (!token) show(w.noQr, 'error');
+    }
+    document.getElementById('languageButton').addEventListener('click', () => setLanguage(lang === 'en' ? 'km' : 'en'));
 
-  <div id="main" hidden>
-    <h1 id="title">Check in</h1>
-    <p class="sub" id="who"></p>
-    <div class="row"><span>Today</span><b id="today">–</b></div>
-    <div class="row"><span>Your location</span><b id="loc">Finding you…</b></div>
-    <button class="btn" id="go" disabled>Check in</button>
-    <p class="msg bad" id="err" hidden></p>
-    <button class="btn ghost" id="retry" hidden>Try location again</button>
-  </div>
+    (async function initialize() {
+      setLanguage(lang);
+      if (!token) { buttons.forEach(button => button.disabled = true); return; }
+      show(copy[lang].loading);
+      try {
+        const response = await fetch(CONFIG.api.me, { credentials:'same-origin' });
+        if (response.status === 401) {
+          const next = location.pathname + location.search;
+          location.replace(CONFIG.loginPath+'?next='+encodeURIComponent(next));
+          return;
+        }
+        const user = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(user.error || copy[lang].generic);
+        if (user.role !== 'employee' || !user.employeeId) {
+          show(copy[lang].generic, 'error');
+          buttons.forEach(button => button.disabled = true);
+          return;
+        }
+        document.getElementById('employeeName').textContent = user.username;
+        document.getElementById('employeeName').hidden = false;
+        sessionReady = true;
+        show(copy[lang].note);
+      } catch (err) {
+        show(err instanceof TypeError ? copy[lang].network : err.message, 'error');
+        buttons.forEach(button => button.disabled = true);
+      }
+    })();
 
-  <div id="done" class="done" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>
-    <h1 id="doneTitle"></h1>
-    <p class="sub" id="doneSub"></p>
-    <a class="btn ghost" style="display:block;text-decoration:none;text-align:center" href="/">Open Staff Tracker</a>
-  </div>
-
-  <div id="blocked" hidden>
-    <h1>Scan the office QR code</h1>
-    <p class="sub" id="blockedText">You can only check in by scanning the QR code at the office entrance with your phone camera.</p>
-    <a class="btn ghost" style="display:block;text-decoration:none;text-align:center" href="/">Open Staff Tracker</a>
-  </div>
-</div>
-
-<script>
-const $=id=>document.getElementById(id);
-const token=new URLSearchParams(location.search).get("t");
-let action="in",pos=null;
-
-const blocked=t=>{$("main").hidden=true;$("blocked").hidden=false;if(t)$("blockedText").textContent=t};
-const fail=t=>{$("err").textContent=t;$("err").hidden=false};
-
-async function api(url,method="GET",body){
- const r=await fetch(url,{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
- if(r.status===401){location.href="/login.html?next="+encodeURIComponent(location.pathname+location.search);return null}
- return {ok:r.ok,data:await r.json().catch(()=>({}))};
-}
-
-function locate(){
- pos=null;$("go").disabled=true;$("retry").hidden=true;$("err").hidden=true;$("loc").textContent="Finding you…";
- if(!navigator.geolocation){$("loc").textContent="Not supported";return fail("This browser cannot share your location.")}
- navigator.geolocation.getCurrentPosition(p=>{
-  pos={lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy};
-  $("loc").textContent="Ready (±"+Math.round(pos.accuracy)+" m)";$("go").disabled=false;
- },e=>{
-  $("loc").textContent="Not available";$("retry").hidden=false;
-  fail(e.code===1
-   ?(window.isSecureContext?"Location is blocked. Allow location for this site in your browser settings, then try again.":"Your phone only shares location on https:// pages. Ask the admin to open the system over HTTPS.")
-   :"Could not get your location. Move near a window or outside and try again.");
- },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
-}
-
-$("retry").onclick=locate;
-$("go").onclick=async()=>{
- if(!pos)return;$("go").disabled=true;$("err").hidden=true;
- const r=await api("/api/attendance/scan","POST",{token,action,...pos});
- if(!r)return;
- if(!r.ok){fail(r.data.error||"Something went wrong");$("retry").hidden=false;return}
- $("main").hidden=true;$("done").hidden=false;
- const t=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
- $("doneTitle").textContent=action==="in"?"You are checked in":"You are checked out";
- $("doneSub").textContent=t+" · "+r.data.distance+" m from the office";
-};
-
-(async()=>{
- if(!token)return blocked();
- const me=await api("/api/me");if(!me)return;
- if(!me.data.employeeId)return blocked("This account is not linked to an employee, so it cannot check in. Ask an admin.");
- const att=await api("/api/attendance");if(!att)return;
- const mine=(att.data||[])[0]||{};
- action=(!mine.check_in||mine.check_out)?"in":"out";
- $("title").textContent=action==="in"?(mine.check_out?"Check in again":"Check in"):"Check out";
- $("go").textContent=$("title").textContent;
- $("who").textContent=me.data.username;
- $("today").textContent=mine.check_in?("In "+mine.check_in.slice(0,5)+(mine.check_out?" · Out "+mine.check_out.slice(0,5):"")):"Not checked in yet";
- $("main").hidden=false;
- locate();
-})();
-</script>
+    function getPosition() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error(copy[lang].noGeo));
+        if (!window.isSecureContext) return reject(new Error(copy[lang].insecure));
+        navigator.geolocation.getCurrentPosition(
+          position => resolve(position),
+          error => reject(new Error(error.code === 1 ? copy[lang].noGeo : copy[lang].outside)),
+          { enableHighAccuracy:true, timeout:15000, maximumAge:0 }
+        );
+      });
+    }
+    async function record(action) {
+      if (!sessionReady) return;
+      buttons.forEach(button => button.disabled = true);
+      show(copy[lang].locating);
+      try {
+        const position = await getPosition();
+        const response = await fetch(CONFIG.api.scan, {
+          method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            token, action, lat:position.coords.latitude, lng:position.coords.longitude,
+            accuracy:position.coords.accuracy
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          const next = location.pathname + location.search;
+          location.replace(CONFIG.loginPath+'?next='+encodeURIComponent(next));
+          return;
+        }
+        if (!response.ok) throw new Error(result.error || copy[lang].generic);
+        show(action === 'in' ? copy[lang].successIn : copy[lang].successOut, 'success');
+      } catch (err) {
+        show(err instanceof TypeError ? copy[lang].network : err.message, 'error');
+      } finally {
+        if (sessionReady) buttons.forEach(button => button.disabled = false);
+      }
+    }
+    buttons[0].addEventListener('click', () => record('in'));
+    buttons[1].addEventListener('click', () => record('out'));
+  </script>
 </body>
 </html>

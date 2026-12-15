@@ -1,64 +1,100 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Login | Staff Tracker</title>
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:#f5f3fb;--surface:#fff;--text:#1b1630;--muted:#6a6485;--line:#e6e1f3;--brand:#7c3aed;--brand-soft:#ede9fe;--bad:#b91c1c;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media(prefers-color-scheme:dark){:root{--bg:#13111c;--surface:#1c1929;--text:#f1eefc;--muted:#a09bb8;--line:#2e2a44;--brand:#8b5cf6;--brand-soft:#2a2150;--bad:#f87171}}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--text);font:15px/1.5 var(--font)}
-.box{width:100%;max-width:392px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:30px}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
-.brand img{width:46px;height:46px;border-radius:13px}
-.brand b{display:block;font-size:20px;letter-spacing:-.02em;line-height:1.1}
-.brand span{color:var(--muted);font-size:14px}
-form{display:grid;gap:14px}
-label{font-size:13px;font-weight:600;color:var(--muted);display:grid;gap:6px}
-input,button{font:inherit;font-size:15px;padding:12px 13px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
-input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
-button{background:var(--brand);color:#fff;border-color:var(--brand);cursor:pointer;font-weight:700;margin-top:4px}
-button:disabled{opacity:.6;cursor:wait}
-.err{color:var(--bad);font-size:13px;font-weight:600;min-height:18px;margin:0}
-.hint{margin:18px 0 0;font-size:13px;color:var(--muted);display:none}
-.hint.on{display:block}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1b2d">
+  <title>Sign in · Staff Tracker</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/css/app.css">
 </head>
-<body>
-<div class="box">
-  <div class="brand"><img src="/logo.svg" alt=""><div><b>Staff Tracker</b><span>Sign in to continue</span></div></div>
-  <form id="f">
-    <label>Username<input id="u" autocomplete="username" required autofocus></label>
-    <label>Password<input id="p" type="password" autocomplete="current-password" required></label>
-    <p class="err" id="err" role="alert"></p>
-    <button id="b">Log in</button>
-  </form>
-  <p class="hint" id="hint">After you log in, you will go straight back to check-in.</p>
-</div>
-<script>
-// Where to go after login. Only same-site paths are allowed (blocks open-redirect tricks).
-const next=new URLSearchParams(location.search).get("next");
-const target=next&&/^\/(?![\/\\])/.test(next)?next:"/";
-if(target!=="/")document.getElementById("hint").classList.add("on");
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-card" aria-labelledby="loginTitle">
+      <a class="auth-brand" href="/" aria-label="Staff Tracker home">
+        <img src="/logo.svg" width="42" height="42" alt="">
+        <span>Staff Tracker</span>
+      </a>
+      <h1 id="loginTitle">Sign in</h1>
+      <p class="auth-subtitle" id="loginSubtitle">Use your work account to continue.</p>
+      <div id="loginError" class="auth-message error" role="alert" hidden></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" required autocomplete="username" autocapitalize="none">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password">
+        </div>
+        <button id="loginButton" class="btn auth-submit" type="submit">Sign in</button>
+      </form>
+      <button id="languageButton" class="auth-language" type="button" aria-label="Switch language">ខ្មែរ</button>
+    </section>
+  </main>
+  <script src="/js/config.js"></script>
+  <script>
+    const words = {
+      en: { title:'Sign in', subtitle:'Use your work account to continue.', username:'Username', password:'Password', submit:'Sign in', busy:'Signing in…', language:'ខ្មែរ', required:'Enter your username and password.', network:'Could not connect to the server. Check your connection and try again.' },
+      km: { title:'ចូលគណនី', subtitle:'ប្រើគណនីការងាររបស់អ្នកដើម្បីបន្ត។', username:'ឈ្មោះអ្នកប្រើ', password:'ពាក្យសម្ងាត់', submit:'ចូល', busy:'កំពុងចូល…', language:'English', required:'សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់។', network:'មិនអាចភ្ជាប់ទៅ server បានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្ដងទៀត។' }
+    };
+    const language = localStorage.getItem('st_lang') === 'km' ? 'km' : 'en';
+    const params = new URLSearchParams(location.search);
+    const target = params.get('next');
+    const next = target && target.startsWith('/') && !target.startsWith('//') && !target.includes('\\') ? target : '/';
+    let lang = language;
+    document.documentElement.dataset.theme = localStorage.getItem('st_theme') || 'light';
+    function setLanguage(value) {
+      lang = value;
+      localStorage.setItem('st_lang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('loginTitle').textContent = words[lang].title;
+      document.getElementById('loginSubtitle').textContent = words[lang].subtitle;
+      document.querySelector('label[for="username"]').textContent = words[lang].username;
+      document.querySelector('label[for="password"]').textContent = words[lang].password;
+      document.getElementById('loginButton').textContent = words[lang].submit;
+      document.getElementById('languageButton').textContent = words[lang].language;
+    }
+    document.getElementById('languageButton').addEventListener('click', () => setLanguage(lang === 'en' ? 'km' : 'en'));
+    setLanguage(lang);
 
-document.getElementById("f").onsubmit=async e=>{
- e.preventDefault();
- const err=document.getElementById("err"),b=document.getElementById("b");
- err.textContent="";b.disabled=true;
- try{
-  const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({username:document.getElementById("u").value,password:document.getElementById("p").value})});
-  const d=await r.json();
-  if(r.ok){location.href=target;return}
-  err.textContent=d.error||"Login failed";
- }catch(x){err.textContent="Cannot reach server"}
- b.disabled=false;
-};
-</script>
+    (async function redirectIfSignedIn() {
+      try {
+        const response = await fetch(CONFIG.api.me, { credentials:'same-origin' });
+        if (response.ok) location.replace(next);
+        else if (response.status !== 401) throw new Error(words[lang].network);
+      } catch {
+        document.getElementById('loginError').textContent = words[lang].network;
+        document.getElementById('loginError').hidden = false;
+      }
+    })();
+
+    document.getElementById('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = document.getElementById('loginButton');
+      const error = document.getElementById('loginError');
+      error.hidden = true;
+      button.disabled = true;
+      button.textContent = words[lang].busy;
+      try {
+        const response = await fetch(CONFIG.api.login, {
+          method:'POST',
+          credentials:'same-origin',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || words[lang].required);
+        location.replace(next);
+      } catch (err) {
+        error.textContent = err instanceof TypeError ? words[lang].network : err.message;
+        error.hidden = false;
+      } finally {
+        button.disabled = false;
+        button.textContent = words[lang].submit;
+      }
+    });
+  </script>
 </body>
 </html>
