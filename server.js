@@ -421,7 +421,7 @@ async function migrate() {
   await db.query("INSERT IGNORE INTO settings (k, v) VALUES ('radius_m', '50')");
   await db.query("INSERT IGNORE INTO settings (k, v) VALUES ('qr_secret', ?)", [crypto.randomBytes(24).toString('base64url')]);
 }
-
+require('./phase1')(app, db, { wrap, adminOnly });
 const port = process.env.PORT || 3000;
 migrate()
   .then(() => app.listen(port, () => console.log(`Running at http://localhost:${port}`)))

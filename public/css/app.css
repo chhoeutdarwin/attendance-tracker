@@ -3,7 +3,7 @@
    Palette: navy (structure) · teal (brand / on time) · amber (late) · red (danger)
    ===================================================================== */
 :root{
-  --bg:#f3f5f9; --card:#ffffff; --soft:#f1f4f8; --line:#e3e8ef; --line-strong:#cfd7e3;
+  --bg:#7c7c9d; --card:#ffffff; --soft:#f1f4f8; --line:#e3e8ef; --line-strong:#cfd7e3;
   --ink:#0f1b2d; --muted:#64748b;
   --accent:#0d9488; --accent-hover:#0b7f75; --accent-soft:#dff4f1; --accent-ink:#0b6b62; --on-accent:#ffffff;
   --warn:#f59e0b; --warn-soft:#fef3c7; --warn-ink:#8a5a00;
